@@ -1,0 +1,159 @@
+# Quantum Powers · 量子交换矩阵的乘积空间与纯幂空间
+
+设 $V$ 是一组矩阵张成的线性空间。任取 $m$ 个元素相乘，与只取一个元素的 $m$ 次幂，得到的两组矩阵能张成同一空间吗？当生成元满足 $XY=qYX$ 时，交换参数 $q$ 的阶如何影响这两个空间的维数？
+
+本项目使用 Lean 4 和 Mathlib 证明维数公式、研究如何从维数序列恢复交换参数的阶，并用 Macaulay 数值判据刻画哪些中心维数序列可以由可逆矩阵实现。
+
+| 阅读目标 | 入口 |
+| --- | --- |
+| 从两个可逆矩阵的维数公式入手 | [matrix_theorem4](QuantumPowers/Matrices.lean) |
+| 计算多个生成元的维数并从有限数据恢复序列 | [propositionC](QuantumPowers/Hilbert.lean) · [finite_recovery](QuantumPowers/Stopping.lean) |
+| 判定给定序列能否实现，包括可执行的有限检查 | [propositionD 与 propositionD_table](QuantumPowers/PropositionD.lean) |
+| 查看全部模块及公理审计 | [QuantumPowers.lean](QuantumPowers.lean) · [Audit.lean](Audit.lean) |
+
+定理编号沿用《从矩阵交换子到量子环面》与《从幂空间识别量子交换关系》。形式化范围包括定理 4、相关推论及命题 A 至 D，原文定理 1 至 3 的完整结构分类未收录。
+
+## 下载与验证
+
+安装 Git 和 [Elan](https://github.com/leanprover/elan)，使用有仓库访问权限的 GitHub 账号克隆项目。
+
+```sh
+git clone https://github.com/whyyy256/quantum-powers.git
+cd quantum-powers
+lean --version
+lake exe cache get
+lake build
+lake env lean Audit.lean
+LEAN_NUM_THREADS=2 lake env leanchecker -v QuantumPowers
+```
+
+[lean-toolchain](lean-toolchain) 指定 Lean 4.37.0。[lakefile.toml](lakefile.toml) 和 [lake-manifest.json](lake-manifest.json) 固定 Mathlib 及其依赖。首次运行会下载工具链和依赖缓存。使用 VS Code 时，安装 Lean 4 扩展并打开仓库根目录。
+
+[Audit.lean](Audit.lean) 遍历导入环境中 `QuantumPowers` 命名空间下的声明，检查传递公理依赖。仅允许 `propext`、`Classical.choice`、`Quot.sound`。文件末尾还用内核计算核对数表和命题 D 的边界例子。主定理的证明对任意满足假设的输入成立。最后一条命令让 Lean 内核在各模块的导入环境中重放编译好的声明。
+
+## 定理 4 · 两个可逆矩阵的维数公式
+
+在 Lean 中，`plane K x y` 是两个元素张成的子空间，`V ^ m` 采用 Mathlib 的子空间乘法，`pure V m` 是映射 $z\mapsto z^m$ 在 $V$ 上的像所张成的空间。记
+
+$$
+H_m=\dim V^m,\qquad P_m=\dim V^{(m)}.
+$$
+
+若 $XY=qYX$，$q$ 为本原 $r$ 次单位根，$r\ge 2$，且 $X,Y$ 都可逆，令 $T=Y^{-1}X$，$h=\deg\mu_{T^r}$。写 $m=ar+b$，$0\le b<r$，则
+
+$$
+H_m=\min(m+1,rh),\qquad P_m=(b+1)\min(a+1,h).
+$$
+
+可从 [矩阵定理](QuantumPowers/Matrices.lean) 中的 `matrix_theorem4` 读起。Lean 用 `Mˣ` 表示可逆矩阵，逆元取自单位群。`deg K t` 取最小多项式次数。`theorem4` 只要求比值 $T$ 在底域上整，不要求整个代数有限维。矩阵情形自动满足整性。
+
+| 要核对的内容 | 文件与声明 |
+| --- | --- |
+| $aXY=bYX$ 且 $a,b$ 不同时为零时，交换子奇异或两者迹均为零 | [Matrices](QuantumPowers/Matrices.lean) 的 `original` |
+| 单位根处的系数支持与跨周期公式 | [Coefficients](QuantumPowers/Coefficients.lean) 的 `adjacent`、`block`、`support_iff` |
+| 有序化、Vandermonde 插值、纯幂的张成式 | [Spaces](QuantumPowers/Spaces.lean) 的 `word_span`、`interpolate`、`pure_span` |
+| 最小多项式约化保持指数的余数，且可逆时 $\deg\mu_T=rh$ | [Reduction](QuantumPowers/Reduction.lean) 的 `by_residue`、`degree_unit` |
+| 定理 4 及只需 $Y$ 可逆的公式 | [Ranks](QuantumPowers/Ranks.lean) 的 `theorem4`、`one_unit` |
+| $r\mid n$ 及 $1\le h\le n/r$ | [Matrices](QuantumPowers/Matrices.lean) 的 `order_divides`、`height_bound` |
+| 首次降维、首次分离和稳定段的算术结论 | [Sequences](QuantumPowers/Sequences.lean) 的 `firstDrop`、`firstGap`、`tail` |
+
+## 命题 A 与参数的唯一性
+
+设 $V$ 是有限维复结合代数中的二维子空间，$[V,V]$ 为交换子所张成的空间。若其中有一个非幂零元，则 $V^{(2)}=V^2$ 当且仅当 $V$ 有一组量子交换基且参数的阶大于二。原文的可逆交换子版本见 `matrix_corollary`。更一般的判据和两种读阶方法见 [Matrices](QuantumPowers/Matrices.lean) 的 `propositionA`、`recover_order`。
+
+- [Pencil](QuantumPowers/Pencil.lean) 的 `separate` 用两组线性映射逐个消去权值不同的向量。它同时给出有序单项式的线性无关性，以及 $xy-yx=x^2$ 时 $x$ 幂零的结论。
+- [Recognition](QuantumPowers/Recognition.lean) 的 `recognize` 对二次关系做换基。[Detection](QuantumPowers/Detection.lean) 的 `potter`、`detect` 允许生成元奇异。
+- [Rigidity](QuantumPowers/Rigidity.lean) 的 `parameter_rigidity` 证明了更精确的结论。若 $[x,y]$ 不幂零且 $q$ 的阶大于二，另一组量子交换基只能保留两条生成直线，或把它们互换。相应参数分别为 $q$ 和 $q^{-1}$。这用到了 $y^2,yx,x^2$ 的线性无关性。仅知道维数序列时不具备这项信息。
+
+## 命题 B 与共同分块
+
+[Singular](QuantumPowers/Singular.lean) 的 `propositionB` 从四个给定的公共块出发，在直积代数中计算。各块的生成元依次写成 $(yt,y)$、$(bn,b)$、$(x,xz)$、$(X,Y)$。其中 $y,t,b,x$ 可逆，$n,z,X,Y$ 幂零。前三块的参数分别为 $h=\deg\mu_{t^r}$、$u=\deg\mu_n$、$v=\deg\mu_z$，末块作用在 $w$ 维空间上。由 `nil_index`，$u,v$ 也是原来相应生成元的幂零指数。
+
+对 $m\ge w$，令 $s=b_0+1$，这里 $b_0=m\bmod r$，并令 $L_s(d)=s\lfloor d/r\rfloor+\min(s,d\bmod r)$。则
+
+$$
+H_m=\min(m+1,rh+u+v),\qquad
+P_m=\min\big(s(\lfloor m/r\rfloor+1),sh+L_s(u)+L_s(v)\big).
+$$
+
+[Ends](QuantumPowers/Ends.lean) 证明端点列的独立性、两端重叠的计数以及最小多项式次数相加。`double_nil` 从作用像构成的降链证明末块消失的界。[Fitting](QuantumPowers/Fitting.lean) 的 `singular_matrices` 直接接受任意满足交换关系的方阵对，给出上述参数的存在性与 $w\le n$。证明先按 $Y$ 的高次幂像与核分解，再在两块里按 $X$ 分解。`joinBlocks` 把块对角算子嵌回原空间，`transport` 证明两个秩都保持。若只知道 $Y$ 可逆，也可以直接用 `one_unit`，无需给出分块。
+
+## 命题 C 与有限恢复
+
+设有 $k\ge2$ 个可逆生成元，共用同一个阶为 $r\ge2$ 的交换参数。代码中的 `family q xs` 规定列表中靠后的元素乘靠前的元素等于反向乘积的 $q$ 倍，按原文下标逆序存放即可。部分定理将列表长度写作 `k+1`，因此其中的自然数变量比这里的生成元数小一。
+
+记 $C=\operatorname{span}\{X_i^r\}$，$c_t=\dim C^t$。由 [Many](QuantumPowers/Many.lean) 的 `pure_many`，即使生成元奇异，仍有 $V^{(ar+b)}=C^aV^b$。[Bands](QuantumPowers/Bands.lean) 通过逐次共轭证明可逆时的直和分解。[Hilbert](QuantumPowers/Hilbert.lean) 的 `propositionC` 给出
+
+$$
+P_{ar+b}=\binom{b+k-1}{k-1}c_a,\qquad
+H_m=[z^m]\,(1+z+\cdots+z^{r-1})^k\sum_{t\ge0}c_t z^{rt}.
+$$
+
+`convolution` 是右侧逐次乘上 $1+\cdots+z^{r-1}$ 的系数递推。
+
+只读纯幂维数就能恢复全部结果，步骤如下。
+
+1. 取 $k=P_1$，从 $m=2$ 起找到第一个 $P_m\le P_1$ 的位置，这就是 $r$。
+2. 读取 $c_t=P_{rt}$，直到首次 $c_n=c_{n+1}$。此后 $c_t=c_{\min(t,n)}$。
+3. 将这段有限数据代入上面的两条公式。若环境代数为 $A$，存在 $n<\dim A$ 满足停止条件。
+
+第一步由 [Recover](QuantumPowers/Recover.lean) 的 `recover_many` 证明。`reconstruction` 允许比较不同环境代数。[Stopping](QuantumPowers/Stopping.lean) 的 `finite_recovery` 证明后两步。关键是取 $C$ 中的可逆元 $z$，由 $zC^n\subseteq C^{n+1}$ 及等维得到相等。等式再右乘 $C$ 即逐次传递。
+
+## 命题 D 与 Macaulay 数值判据
+
+[PropositionD](QuantumPowers/PropositionD.lean) 中的 `propositionD` 直接使用矩阵表述。固定特征零域 $K$、正整数 $k,r$ 以及 $K$ 中的本原 $r$ 次单位根 $q$。令 $c\colon\mathbb N\to\mathbb N$，定义
+
+$$
+d_0=c_0,\qquad d_i=c_i-c_{i-1}\quad(i\ge1).
+$$
+
+存在某个 $n\ge1$ 及 $k$ 个可逆矩阵 $X_1,\ldots,X_k\in M_n(K)$，使得当 $i<j$ 时 $X_iX_j=qX_jX_i$，且对每个 $t\ge0$ 都有 $c_t=\dim_K(\operatorname{span}_K\{X_1^r,\ldots,X_k^r\})^t$，当且仅当下列条件同时成立。
+
+1. $c$ 单调不减且 $c_0=1$。
+2. $d_1\le k-1$，且 $d_i$ 最终恒为零。
+3. 对每个 $i\ge1$，$d_{i+1}\le d_i^{\langle i\rangle}$。
+
+在 [Macaulay](QuantumPowers/Macaulay.lean) 中，`grow i m` 按贪心二项展开计算 $m^{\langle i\rangle}$。从下标 $i$ 开始，每步取不超过余数的最大二项式 $\binom{a_j}{j}$，减去这一项后将下标减一，余数为零即可停止。展开后将每一项的上下标同时加一再求和。零的提升为零。例如
+
+$$
+13=\binom53+\binom32,\qquad
+13^{\langle3\rangle}=\binom64+\binom43=19.
+$$
+
+### 有限输入
+
+`Macaulay.table xs last` 先逐项读取列表 $xs$，然后永远返回 $last$。[Criterion](QuantumPowers/Criterion.lean) 证明有限检查等价于完整的数值条件。`propositionD_table` 进一步证明它等价于存在满足要求的矩阵。这里的 $k$ 是矩阵总数，传给 `check` 的是归一化后剩下的变量数 $k-1$。
+
+```lean
+import QuantumPowers
+open QuantumPowers.Macaulay
+
+#eval check 4 (table [1,5,13,26] 45) 4  -- true
+#eval check 4 (table [1,5,13,26] 46) 4  -- false
+```
+
+这两组输入都对应五个生成元。前四个差分为 $1,4,8,13$，下一个差分最大为 $19$，所以稳定值恰好能取到 $26+19=45$。[Audit.lean](Audit.lean) 还把这两次计算分别转为矩阵存在性和不存在性的证明。
+
+### 从矩阵到交换代数
+
+[Classification](QuantumPowers/Classification.lean) 的 `classification` 给出双向判据。固定特征零域、参数 $q$ 和生成元数 $k\ge1$。允许有限维非零结合代数变化，能实现的中心序列恰好为
+
+$$
+c_t=\dim\big(\operatorname{span}\{1,b_1,\ldots,b_{k-1}\}\big)^t,
+$$
+
+其中 $b_i$ 取自某个有限维非零交换代数 $B$。式中包含 $1$，所以这正是次数至多 $t$ 的单项式张成空间的维数。
+
+必要性通过中心元生成的交换子代数及一个可逆元归一化得到。充分性先给每个 $b_i$ 加上适当的标量，使它可逆且保持张成空间。[Lift](QuantumPowers/Lift.lean) 的 `realize` 在从 $(\mathbb Z/r)^k$ 到 $B$ 的函数空间上构造带权循环移位。每一坐标绕回起点时乘指定单位元，并用后续坐标给出的相位保证交换关系。由 `full_turn`，绕一圈恰好得到指定的乘法算子，整个构造无需在 $B$ 中开根。表示空间维数是 $r^k\dim B$，没有断言这是最小值。
+
+[PropositionD](QuantumPowers/PropositionD.lean) 中的 `matrix_realized_iff` 使用忠实的左正则表示把有限维结合代数嵌入矩阵代数，并证明所有中心幂空间的维数在嵌入下保持不变。
+
+### 从交换代数到数值判据
+
+必要性与充分性均在 Lean 中直接证明。关键在于用一族对取因子封闭的单项式同时记录所有过滤层的基。
+
+1. [Colex](QuantumPowers/Colex.lean) 将同次数单项式按余字典序从零编号。[Staircase](QuantumPowers/Staircase.lean) 先按次数、再按编号选取尚未落入前面各项张成空间的单项式。一个单项式能由更早的项表示时，乘上同一个变量后仍然如此。因此选出的单项式对取因子封闭，其中次数恰为 $i$ 的有 $d_i$ 个。
+2. [Compress](QuantumPowers/Compress.lean) 对两个变量做压缩，同时保持各层大小和取因子封闭性。[Shadow](QuantumPowers/Shadow.lean) 将压缩后的单项式按是否含最小变量拆开，归纳证明 `shadow_bound`，得到每一层的 Macaulay 增长上界。
+3. [RealizeO](QuantumPowers/RealizeO.lean) 在每一层取编号最小的 $d_i$ 个单项式。增长不等式保证所得集合 $F$ 对取因子封闭，一次项上界保证至多需要 $k-1$ 个变量。在 $F$ 上的函数空间中定义平移算子，越出 $F$ 时取零。验证这些算子的乘法和线性无关性后，就得到所需的有限维交换代数。
+
+上述证明允许矩阵阶数变化。给定序列所需的最小矩阵阶数仍是一个独立问题。
