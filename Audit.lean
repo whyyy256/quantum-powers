@@ -72,3 +72,14 @@ example {q : ℂ} {r : ℕ} (hq : IsPrimitiveRoot q r) (hr : 0 < r) :
 example : check 4 (table [1,3] 2) 2 = false ∧
     check 4 (table [] 2) 0 = false ∧ check 4 (table [1] 6) 1 = false ∧
     check 4 (table [1,2,2] 3) 3 = false ∧ check 0 (table [] 1) 0 = true := by decide
+
+#print axioms QuantumPowers.height_iff
+#print axioms QuantumPowers.squares
+#print axioms QuantumPowers.relation_spectrum
+#print axioms QuantumPowers.fifth_order
+#print axioms QuantumPowers.many_tail
+#print axioms QuantumPowers.profiles_iff
+#print axioms QuantumPowers.commutator_split
+#print axioms QuantumPowers.generated_lie
+#print axioms QuantumPowers.torus_ranks
+#print axioms QuantumPowers.solvable_iff

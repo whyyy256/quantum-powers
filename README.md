@@ -11,11 +11,36 @@
 | 判定给定序列能否实现，包括可执行的有限检查 | [propositionD 与 propositionD_table](QuantumPowers/PropositionD.lean) |
 | 查看全部模块及公理审计 | [QuantumPowers.lean](QuantumPowers.lean) · [Audit.lean](Audit.lean) |
 
-定理编号沿用《从矩阵交换子到量子环面》与《从幂空间识别量子交换关系》。形式化范围包括定理 4、相关推论及命题 A 至 D，原文定理 1 至 3 的完整结构分类未收录。
+定理编号沿用《从矩阵交换子到量子环面》与《从幂空间识别量子交换关系》。下表列出了结构定理和维数定理的证明入口。
+
+## 证明索引
+
+| 结论 | Lean 入口 |
+| --- | --- |
+| 定理 1 在交换子幂的核与像上分解，稳定像的维数满足阶数限制 | [commutator_split](QuantumPowers/Stable.lean) |
+| 同时上三角化、交换子幂零与李代数可解等价 | [triangular_iff](QuantumPowers/Flags.lean) · [solvable_iff](QuantumPowers/Solvable.lean) |
+| 定理 3 的生成李代数、中心和两个维数公式 | [generated_lie](QuantumPowers/LieWords.lean) · [torus_ranks](QuantumPowers/Grading.lean) |
+| 定理 4 在给定矩阵阶数下的全部高度 | [height_iff](QuantumPowers/Heights.lean) |
+| 反交换平方分类、精确稳定起点和任意晚的分离 | [squares、sharp_tail、arbitrarily_late_gap](QuantumPowers/Pairs.lean) |
+| 命题 A 的二次关系核与任意换基后的谱 | [relation_line、relation_spectrum](QuantumPowers/Relation.lean) |
+| 命题 C 的稳定值与最小正周期 | [many_tail](QuantumPowers/Asymptotic.lean) |
+| 命题 C、D 合并后的双序列实现判据和五阶反例 | [profiles_iff、fifth_order](QuantumPowers/Profiles.lean) |
+
+### 结构定理的表述
+
+对满足 $XY=qYX$ 的有限维线性算子，设 $q\ne0,1$，记 $C=XY-YX$，$n$ 为环境空间维数。在代数闭域上，$\ker C^n$ 有公共完全不变旗标，$X,Y$ 在 $\operatorname{im} C^n$ 上都可逆，且 $q^{\dim\operatorname{im} C^n}=1$。Lean 中的 `Flag` 每次在商空间中添加一条公共特征直线。`SolvablePair` 表示存在一个包含两生成元的括号封闭子空间，其导出列有限步后为零。这等价于最小的这样的括号封闭子空间可解，因为取导出子空间保持包含关系。
+
+若 $X,Y$ 可逆，$q$ 的阶为 $r\ge2$，记 $B=K[X,Y]$ 和 $R=K[X^r,Y^r]$。在有限维结合代数中，证明按两个指数模 $r$ 的余数分组。与 $X,Y$ 都交换的 $B$ 中元素恰构成 $R$。去掉余数对 $(0,0)$ 的分量后，剩余单项式张成 $[B,B]$，这也恰好是包含 $X,Y$ 的最小括号封闭子空间。因此
+
+$$
+\dim B=r^2\dim R,\qquad \dim [B,B]=(r^2-1)\dim R.
+$$
+
+**范围说明**　上述分次与维数结论没有使用矩阵标准形。原稿定理 2 的一般张量标准形、不可约表示分类、定理 3 的显式矩阵代数与特殊线性李代数同构，以及定理 5 的多参数交错型分类尚未在此仓库证明。
 
 ## 下载与验证
 
-安装 Git 和 [Elan](https://github.com/leanprover/elan)，使用有仓库访问权限的 GitHub 账号克隆项目。
+安装 Git 和 [Elan](https://github.com/leanprover/elan)，然后克隆项目。
 
 ```sh
 git clone https://github.com/whyyy256/quantum-powers.git
@@ -57,6 +82,8 @@ $$
 | $r\mid n$ 及 $1\le h\le n/r$ | [Matrices](QuantumPowers/Matrices.lean) 的 `order_divides`、`height_bound` |
 | 首次降维、首次分离和稳定段的算术结论 | [Sequences](QuantumPowers/Sequences.lean) 的 `firstDrop`、`firstGap`、`tail` |
 
+固定 $n$ 和本原 $r$ 次单位根时，正整数 $h$ 可以实现当且仅当 $r\mid n$ 且 $rh\le n$。构造中取 $Y$ 为循环移位，使 $T=Y^{-1}X$ 成为对角矩阵，$T^r$ 恰有 $h$ 个不同的对角值。因此双生成元给定高度时的最小阶数是 $rh$。当 $m\ge rh-1$，有 $H_m=rh$ 和 $P_m=(m\bmod r+1)h$。
+
 ## 命题 A 与参数的唯一性
 
 设 $V$ 是有限维复结合代数中的二维子空间，$[V,V]$ 为交换子所张成的空间。若其中有一个非幂零元，则 $V^{(2)}=V^2$ 当且仅当 $V$ 有一组量子交换基且参数的阶大于二。原文的可逆交换子版本见 `matrix_corollary`。更一般的判据和两种读阶方法见 [Matrices](QuantumPowers/Matrices.lean) 的 `propositionA`、`recover_order`。
@@ -64,6 +91,8 @@ $$
 - [Pencil](QuantumPowers/Pencil.lean) 的 `separate` 用两组线性映射逐个消去权值不同的向量。它同时给出有序单项式的线性无关性，以及 $xy-yx=x^2$ 时 $x$ 幂零的结论。
 - [Recognition](QuantumPowers/Recognition.lean) 的 `recognize` 对二次关系做换基。[Detection](QuantumPowers/Detection.lean) 的 `potter`、`detect` 允许生成元奇异。
 - [Rigidity](QuantumPowers/Rigidity.lean) 的 `parameter_rigidity` 证明了更精确的结论。若 $[x,y]$ 不幂零且 $q$ 的阶大于二，另一组量子交换基只能保留两条生成直线，或把它们互换。相应参数分别为 $q$ 和 $q^{-1}$。这用到了 $y^2,yx,x^2$ 的线性无关性。仅知道维数序列时不具备这项信息。
+
+设 $r>2$ 且 $YX$ 非幂零。在任一组基中，若非零矩阵 $B$ 给出齐次二次关系，则 $B$ 可逆，$-B^{-1}B^{\mathsf T}$ 的谱为 $\{q,q^{-1}\}$。五阶例子中，分别用 $q,q^2$ 可实现完全相同的两条维数序列，量子生成平面却不同。
 
 ## 命题 B 与共同分块
 
@@ -98,6 +127,8 @@ $$
 3. 将这段有限数据代入上面的两条公式。若环境代数为 $A$，存在 $n<\dim A$ 满足停止条件。
 
 第一步由 [Recover](QuantumPowers/Recover.lean) 的 `recover_many` 证明。`reconstruction` 允许比较不同环境代数。[Stopping](QuantumPowers/Stopping.lean) 的 `finite_recovery` 证明后两步。关键是取 $C$ 中的可逆元 $z$，由 $zC^n\subseteq C^{n+1}$ 及等维得到相等。等式再右乘 $C$ 即逐次传递。
+
+若 $c_t$ 从 $N$ 起恒为 $d>0$，则当 $m\ge rN+k(r-1)$ 时，$H_m=r^{k-1}d$。$P_m$ 的全部最终周期恰为 $r$ 的倍数。给定两条候选序列，只需令 $c_t=P_{rt}$，再同时核对两条公式及下面的数值判据，就得到了允许矩阵阶数变化时的充要条件。
 
 ## 命题 D 与 Macaulay 数值判据
 
