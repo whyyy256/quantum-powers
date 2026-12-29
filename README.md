@@ -19,10 +19,18 @@
 | --- | --- |
 | 定理 1 在交换子幂的核与像上分解，稳定像的维数满足阶数限制 | [commutator_split](QuantumPowers/Stable.lean) |
 | 同时上三角化、交换子幂零与李代数可解等价 | [triangular_iff](QuantumPowers/Flags.lean) · [solvable_iff](QuantumPowers/Solvable.lean) |
+| 平方为零时的几何判据与交换子稳定秩的全部可取值 | [square_zero_geometry、stable_ranks](QuantumPowers/Geometry.lean) |
+| 定理 2 的多项式开根、循环基与标准形 | [polynomial_root](QuantumPowers/Roots.lean) · [clock_basis](QuantumPowers/Clock.lean) · [standard_form](QuantumPowers/Standard.lean) |
+| 可逆解的不可约性与同时相似分类 | [simple_iff、simple_similarity](QuantumPowers/Simple.lean) |
+| 二次关系的行列式判据、单项式的括号与迹、标准形的逆向构造 | [pencil_iff、pauli_bracket、trace_words、standard_converse](QuantumPowers/Consequences.lean) |
 | 定理 3 的生成李代数、中心和两个维数公式 | [generated_lie](QuantumPowers/LieWords.lean) · [torus_ranks](QuantumPowers/Grading.lean) |
+| 定理 3 的矩阵代数模型和零迹子空间 | [matrix_model](QuantumPowers/Blocks.lean) |
 | 定理 4 在给定矩阵阶数下的全部高度 | [height_iff](QuantumPowers/Heights.lean) |
 | 反交换平方分类、精确稳定起点和任意晚的分离 | [squares、sharp_tail、arbitrarily_late_gap](QuantumPowers/Pairs.lean) |
+| 定理 5 的交错型秩、表示维数与反交换族上界 | [alternating_rank](QuantumPowers/Alternating.lean) · [representation_iff](QuantumPowers/Multiparameter.lean) · [theorem5、anti_iff、anti_max](QuantumPowers/Theorem5.lean) |
+| 命题 A、B 的边界例子与双幂零块的最优界 | [boundaryA、boundaryB](QuantumPowers/Boundary.lean) · [sharp_nil](QuantumPowers/Sharp.lean) |
 | 命题 A 的二次关系核与任意换基后的谱 | [relation_line、relation_spectrum](QuantumPowers/Relation.lean) |
+| 命题 C 的首次分离及其如何退化到定理 4 | [first_separation、two_centers](QuantumPowers/Separation.lean) |
 | 命题 C 的稳定值与最小正周期 | [many_tail](QuantumPowers/Asymptotic.lean) |
 | 命题 C、D 合并后的双序列实现判据和五阶反例 | [profiles_iff、fifth_order](QuantumPowers/Profiles.lean) |
 
@@ -36,7 +44,19 @@ $$
 \dim B=r^2\dim R,\qquad \dim [B,B]=(r^2-1)\dim R.
 $$
 
-**范围说明**　上述分次与维数结论没有使用矩阵标准形。原稿定理 2 的一般张量标准形、不可约表示分类、定理 3 的显式矩阵代数与特殊线性李代数同构，以及定理 5 的多参数交错型分类尚未在此仓库证明。
+在代数闭的零特征域上，定理 2 给出了更具体的描述。先在 $K[X^r]$ 和 $K[Y^r]$ 里分别取多项式根，把两个生成元归一化为 $r$ 次幂等于单位元的算子。取第一个归一化算子的特征值 $1$ 对应的空间 $E$，沿第二个算子的轨道得到 $r$ 个直和分量。Lean 用 $E^r$ 的坐标写张量标准形。存在可逆且彼此交换的 $U,W\in\operatorname{End}(E)$，使得在同一组坐标中
+
+$$
+(Xv)_i=q^i Uv_i,\qquad (Yv)_i=Wv_{i-1},\qquad i\in\mathbb Z/r\mathbb Z.
+$$
+
+在非零空间上，可逆解不可约当且仅当 $n=r$。固定 $q$，两组不可约可逆解同时相似当且仅当它们的 $X^r$ 和 $Y^r$ 分别相等。这两个幂在不可约时都是标量算子。一般情形下，`matrix_model` 给出从 $M_r(R)$ 到环境算子代数的单射，像恰为 $B$。它把迹在 $R$ 中为零的矩阵恰好映到 $[B,B]$。这就同时给出 $B\simeq M_r(R)$ 和生成李代数 $\mathfrak g\simeq\mathfrak{sl}_r(R)$。
+
+### 定理 5 · 多参数交换关系
+
+设 $p$ 是素数，$q$ 是复数域中的本原 $p$ 次单位根，$H$ 是 $\mathbb F_p$ 上的交错矩阵，即 $H^{\mathsf T}=-H$ 且对角线为零。其秩为偶数 $2s$。存在一族可逆 $n$ 阶复矩阵满足 $X_iX_j=q^{H_{ij}}X_jX_i$ 当且仅当 $p^s\mid n$。这里指数取模 $p$ 的代表元。证明每次分离一个非退化二维平面，交错型的秩减少二，表示维数相应除以 $p$。
+
+特别地，$k$ 个两两反交换的可逆矩阵存在当且仅当 $2^{\lfloor k/2\rfloor}\mid n$。若 $n=2^\nu m$ 且 $m$ 为正奇数，最大个数为 $2\nu+1$。例如六阶时可以取三个，无法取四个。
 
 ## 下载与验证
 
@@ -84,6 +104,8 @@ $$
 
 固定 $n$ 和本原 $r$ 次单位根时，正整数 $h$ 可以实现当且仅当 $r\mid n$ 且 $rh\le n$。构造中取 $Y$ 为循环移位，使 $T=Y^{-1}X$ 成为对角矩阵，$T^r$ 恰有 $h$ 个不同的对角值。因此双生成元给定高度时的最小阶数是 $rh$。当 $m\ge rh-1$，有 $H_m=rh$ 和 $P_m=(m\bmod r+1)h$。
 
+仅知道生成元各自的特征多项式还不够。[四阶例子](QuantumPowers/Boundary.lean) 中的 `same_charpoly` 与 `different_squares` 固定 $Y$，令 $X=\operatorname{diag}(J,-J)$，其中 $J$ 是对角线为 $1$、右上角为 $a$ 的二阶上三角矩阵。改变 $a$ 不改变特征多项式，但 $(P_2,H_2)$ 在 $a=0$ 时为 $(1,2)$，在 $a\ne0$ 时为 $(2,3)$。
+
 ## 命题 A 与参数的唯一性
 
 设 $V$ 是有限维复结合代数中的二维子空间，$[V,V]$ 为交换子所张成的空间。若其中有一个非幂零元，则 $V^{(2)}=V^2$ 当且仅当 $V$ 有一组量子交换基且参数的阶大于二。原文的可逆交换子版本见 `matrix_corollary`。更一般的判据和两种读阶方法见 [Matrices](QuantumPowers/Matrices.lean) 的 `propositionA`、`recover_order`。
@@ -93,6 +115,8 @@ $$
 - [Rigidity](QuantumPowers/Rigidity.lean) 的 `parameter_rigidity` 证明了更精确的结论。若 $[x,y]$ 不幂零且 $q$ 的阶大于二，另一组量子交换基只能保留两条生成直线，或把它们互换。相应参数分别为 $q$ 和 $q^{-1}$。这用到了 $y^2,yx,x^2$ 的线性无关性。仅知道维数序列时不具备这项信息。
 
 设 $r>2$ 且 $YX$ 非幂零。在任一组基中，若非零矩阵 $B$ 给出齐次二次关系，则 $B$ 可逆，$-B^{-1}B^{\mathsf T}$ 的谱为 $\{q,q^{-1}\}$。五阶例子中，分别用 $q,q^2$ 可实现完全相同的两条维数序列，量子生成平面却不同。
+
+若 $q$ 的阶为 $r$ 且 $YX$ 不幂零，[product_lower](QuantumPowers/Detection.lean) 给出 $H_m\ge\min(m+1,r)$，特别是 $H_r\ge r$。若将交换子不幂零放宽成非零，取 $X=\operatorname{diag}(2,1)$、$Y=E_{12}$，则 $V^{(2)}=V^2$，然而量子交换基的参数只能是 $2$ 或 $1/2$。
 
 ## 命题 B 与共同分块
 
@@ -107,6 +131,8 @@ $$
 
 [Ends](QuantumPowers/Ends.lean) 证明端点列的独立性、两端重叠的计数以及最小多项式次数相加。`double_nil` 从作用像构成的降链证明末块消失的界。[Fitting](QuantumPowers/Fitting.lean) 的 `singular_matrices` 直接接受任意满足交换关系的方阵对，给出上述参数的存在性与 $w\le n$。证明先按 $Y$ 的高次幂像与核分解，再在两块里按 $X$ 分解。`joinBlocks` 把块对角算子嵌回原空间，`transport` 证明两个秩都保持。若只知道 $Y$ 可逆，也可以直接用 `one_unit`，无需给出分块。
 
+界 $w$ 不能统一提前。取 $w$ 阶幂零 Jordan 块和零矩阵，两个空间在 $w-1$ 次仍非零。即使固定 $w=3$，取 $X=E_{12}+aE_{23}$、$Y=E_{13}$，两种平方空间都等于 $\operatorname{span}\{aE_{13}\}$，维数随 $a$ 是否为零而变。
+
 ## 命题 C 与有限恢复
 
 设有 $k\ge2$ 个可逆生成元，共用同一个阶为 $r\ge2$ 的交换参数。代码中的 `family q xs` 规定列表中靠后的元素乘靠前的元素等于反向乘积的 $q$ 倍，按原文下标逆序存放即可。部分定理将列表长度写作 `k+1`，因此其中的自然数变量比这里的生成元数小一。
@@ -119,6 +145,8 @@ H_m=[z^m]\,(1+z+\cdots+z^{r-1})^k\sum_{t\ge0}c_t z^{rt}.
 $$
 
 `convolution` 是右侧逐次乘上 $1+\cdots+z^{r-1}$ 的系数递推。
+
+两条序列首次分离的次数恰为 $r$。取 $k=2$，有 $c_t=\min(t+1,h)$，故纯幂公式化为 $(b+1)\min(a+1,h)$。此时乘积空间的生成函数化为 $(1-z^{rh})/(1-z)^2$，其第 $m$ 项为 $\min(m+1,rh)$，正是定理 4。
 
 只读纯幂维数就能恢复全部结果，步骤如下。
 

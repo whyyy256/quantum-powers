@@ -83,3 +83,27 @@ example : check 4 (table [1,3] 2) 2 = false ∧
 #print axioms QuantumPowers.generated_lie
 #print axioms QuantumPowers.torus_ranks
 #print axioms QuantumPowers.solvable_iff
+#print axioms QuantumPowers.polynomial_root
+#print axioms QuantumPowers.clock_basis
+#print axioms QuantumPowers.standard_form
+#print axioms QuantumPowers.standard_converse
+#print axioms QuantumPowers.simple_iff
+#print axioms QuantumPowers.simple_similarity
+#print axioms QuantumPowers.matrix_model
+#print axioms QuantumPowers.stable_ranks
+#print axioms QuantumPowers.square_zero_geometry
+#print axioms QuantumPowers.theorem5
+#print axioms QuantumPowers.anti_max
+#print axioms QuantumPowers.first_separation
+#print axioms QuantumPowers.two_centers
+#print axioms QuantumPowers.product_lower
+#print axioms QuantumPowers.Boundary.boundaryA
+#print axioms QuantumPowers.Boundary.boundaryB
+#print axioms QuantumPowers.Boundary.same_charpoly
+#print axioms QuantumPowers.Boundary.different_squares
+#print axioms QuantumPowers.sharp_nil
+
+-- 六阶可逆复矩阵中，两两反交换的矩阵最多可取三个。
+example : AntiFamily 3 6 ∧ ¬ AntiFamily 4 6 := by
+  rw [anti_iff, anti_iff]
+  decide

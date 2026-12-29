@@ -60,10 +60,10 @@ theorem product_ne (e : x*y = q • (y*x)) (hn : ¬ IsNilpotent (y*x)) (a b : �
   rw [hc, Nat.add_comm, pow_add, pow_add, mul_assoc, ← mul_assoc (y^a), h, zero_mul,
     mul_zero, smul_zero]
 
-theorem independent_words (e : x*y = q • (y*x)) (hn : ¬ IsNilpotent (y*x)) (m : ℕ)
-    (inj : Function.Injective (fun i : Fin (m+1) => q^i.val)) :
-    LinearIndependent K (fun i : Fin (m+1) => y^(m-i.val)*x^i.val) := by
-  let w := fun n (i : Fin (m+1)) => y^(n+(m-i.val))*x^i.val
+theorem independent_prefix (e : x*y = q • (y*x)) (hn : ¬ IsNilpotent (y*x)) (m k : ℕ)
+    (inj : Function.Injective (fun i : Fin k => q^i.val)) :
+    LinearIndependent K (fun i : Fin k => y^(m-i.val)*x^i.val) := by
+  let w := fun n (i : Fin k) => y^(n+(m-i.val))*x^i.val
   have hi := separate w _ inj (fun _ _ => product_ne e hn _ _)
     (fun _ => LinearMap.mulRight K y) (fun _ => LinearMap.mulLeft K y)
     (by
@@ -76,6 +76,11 @@ theorem independent_words (e : x*y = q • (y*x)) (hn : ¬ IsNilpotent (y*x)) (m
       simp only [w, LinearMap.mulLeft_apply]
       rw [← mul_assoc, ← pow_succ', show n+(m-i.val)+1=n+1+(m-i.val) by omega])
   simpa [w] using hi
+
+theorem independent_words (e : x*y = q • (y*x)) (hn : ¬ IsNilpotent (y*x)) (m : ℕ)
+    (inj : Function.Injective (fun i : Fin (m+1) => q^i.val)) :
+    LinearIndependent K (fun i : Fin (m+1) => y^(m-i.val)*x^i.val) := by
+  exact independent_prefix e hn m (m+1) inj
 
 theorem order_pos [FiniteDimensional K A] (e : x*y = q • (y*x))
     (hn : ¬ IsNilpotent (y*x)) (hq : q ≠ 0) : 0 < orderOf q := by

@@ -28,6 +28,20 @@ theorem term_span (hq : q ≠ 0) (e : x*y = q • (y*x)) (m : ℕ) :
     apply (smul_mem_iff _ (inv_ne_zero (top hq i.val))).mp
     exact subset_span ⟨i.val, Nat.le_of_lt_succ i.isLt, rfl⟩
 
+/-- Non-nilpotence gives a uniform rank bound even for singular generators. -/
+theorem product_lower [FiniteDimensional K A] (hq : IsPrimitiveRoot q r) (hr : 0 < r)
+    (e : x*y = q • (y*x)) (hn : ¬ IsNilpotent (y*x)) (m : ℕ) :
+    min (m+1) r ≤ finrank K ↥(plane K x y ^ m) := by
+  have lin := independent_prefix e hn m (min (m+1) r) (fun i j he =>
+    Fin.ext (hq.pow_inj (by omega : i.val < r) (by omega : j.val < r) he))
+  have le : span K (Set.range fun i : Fin (min (m+1) r) => y^(m-i.val)*x^i.val) ≤
+      plane K x y ^ m := by
+    rw [term_span (hq.ne_zero hr.ne') e]
+    apply span_mono
+    rintro _ ⟨i,rfl⟩
+    exact ⟨⟨i.val, by omega⟩,rfl⟩
+  simpa only [finrank_span_eq_card lin, Fintype.card_fin] using Submodule.finrank_mono le
+
 theorem below [CharZero K] (hq : IsPrimitiveRoot q r) (e : x*y = q • (y*x)) {m : ℕ} (hm : m < r) :
     pure (plane K x y) m = plane K x y ^ m := by
   have h := hq.ne_zero (by omega)
